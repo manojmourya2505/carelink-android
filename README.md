@@ -64,7 +64,9 @@ The database is seeded on first run.
 
 ## Web page
 
-The test results and health record page lives in `hosting/public/` (for Firebase Hosting) and is bundled into the app under `app/src/main/assets/web/`. The app uses the bundled copy until `WebContent.HOSTED_URL` is set in `HealthRecordScreen.kt`.
+The test results and health record page is [docs/index.html](docs/index.html). GitHub Pages serves it at https://manojmourya2505.github.io/carelink-android/, and the app loads it from there (`WebContent.HOSTED_URL` in `HealthRecordScreen.kt`).
+
+The app also keeps a bundled copy under `app/src/main/assets/web/`, used only if `HOSTED_URL` is blank.
 
 ## Known gaps
 

@@ -69,7 +69,7 @@ import org.json.JSONObject
  * After deploying the /hosting folder (Firebase Hosting / GitHub Pages), paste the URL here.
  */
 object WebContent {
-    const val HOSTED_URL = ""                       // e.g. "https://carelink-demo.web.app/"
+    const val HOSTED_URL = "https://manojmourya2505.github.io/carelink-android/"
     private val BUNDLED_URL = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/assets/web/index.html"
 
     val baseUrl: String get() = HOSTED_URL.ifBlank { BUNDLED_URL }
