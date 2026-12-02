@@ -1,0 +1,26 @@
+package com.inouiw.carelink.ui.viewmodel
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.inouiw.carelink.CareLinkApplication
+import com.inouiw.carelink.data.CareLinkRepository
+
+private fun CreationExtras.repository(): CareLinkRepository =
+    (this[APPLICATION_KEY] as CareLinkApplication).container.repository
+
+object AppViewModels {
+    val Factory: ViewModelProvider.Factory = viewModelFactory {
+        initializer { LoginViewModel(repository()) }
+        initializer { HomeViewModel(repository()) }
+        initializer { AppointmentsViewModel(repository()) }
+        initializer { PrescriptionViewModel(repository()) }
+        initializer { ProfileViewModel(repository()) }
+    }
+
+    fun appointmentDetail(id: Long): ViewModelProvider.Factory = viewModelFactory {
+        initializer { AppointmentDetailViewModel(repository(), id) }
+    }
+}

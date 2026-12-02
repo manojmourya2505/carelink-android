@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (monochrome) icon for Android 13+: solid heart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.2"
+        android:scaleY="2.2"
+        android:translateX="27.6"
+        android:translateY="26.5">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M12,21.2C12,21.2 4.4,16.6 2.1,11.6A5.6,5.6 0,0 1,12 5.9A5.6,5.6 0,0 1,21.9 11.6C19.6,16.6 12,21.2 12,21.2Z" />
+    </group>
+</vector>

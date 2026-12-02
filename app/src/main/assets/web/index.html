@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Riverside Medical Centre · Patient Online</title>
+<style>
+  :root { --ink:#212b32; --muted:#4c6272; --line:#d8dde0; --bg:#f0f4f5; --brand:#00534f; --high:#9b2c1c; --highbg:#fbe9e7; --low:#7a4a00; --lowbg:#fff4d6; --ok:#00703c; --okbg:#e6f4ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); font-size:16px; line-height:1.5; }
+  header { background:var(--brand); color:#fff; padding:14px 16px; }
+  header .org { font-weight:700; font-size:17px; }
+  header .sub { font-size:13px; opacity:.9; }
+  .patient { background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; font-size:14px; }
+  .patient strong { font-size:16px; display:block; }
+  nav.tabs { display:flex; gap:8px; padding:12px 16px 0; }
+  nav.tabs a { flex:1; text-align:center; padding:10px; border-radius:8px 8px 0 0; text-decoration:none; color:var(--brand); font-weight:700; background:#e3eceb; }
+  nav.tabs a.active { background:#fff; color:var(--ink); }
+  main { padding:0 16px 24px; }
+  section.panel { display:none; background:#fff; padding:16px; border-radius:0 0 8px 8px; }
+  section.panel.active { display:block; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:20px 0 8px; }
+  .meta { color:var(--muted); font-size:14px; margin:0 0 12px; }
+  .summary { border-left:6px solid var(--brand); background:#eef6f5; padding:10px 12px; margin:12px 0; font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  caption { text-align:left; font-weight:700; padding:12px 0 6px; font-size:16px; }
+  th, td { text-align:left; padding:9px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:13px; color:var(--muted); font-weight:700; }
+  td.value { font-weight:700; white-space:nowrap; }
+  .range { color:var(--muted); font-size:13px; display:block; font-weight:400; }
+  .flag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:12px; white-space:nowrap; }
+  .flag.HIGH { color:var(--high); background:var(--highbg); }
+  .flag.LOW { color:var(--low); background:var(--lowbg); }
+  .flag.NORMAL { color:var(--ok); background:var(--okbg); }
+  ul { padding-left:20px; margin:6px 0; }
+  li { margin:4px 0; }
+  .allergy { color:var(--high); font-weight:700; }
+  .app-actions { display:none; gap:10px; flex-direction:column; margin-top:20px; }
+  .app-actions.show { display:flex; }
+  button { font:inherit; font-weight:700; padding:12px; border-radius:8px; border:2px solid var(--brand); background:var(--brand); color:#fff; min-height:48px; }
+  button.secondary { background:#fff; color:var(--brand); }
+  footer { color:var(--muted); font-size:12px; padding:0 16px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="org">Riverside Medical Centre</div>
+  <div class="sub">Patient Online Services · demo partner site</div>
+</header>
+
+<div class="patient">
+  <strong>Manoj Mourya Neeli</strong>
+  NHS number 943 476 5919 · Born 14 June 1995
+</div>
+
+<nav class="tabs" aria-label="Record sections">
+  <a href="#results" id="tab-results">Test results</a>
+  <a href="#record" id="tab-record">GP record</a>
+</nav>
+
+<main>
+  <section class="panel" id="results" aria-labelledby="results-h">
+    <h1 id="results-h">Blood test results</h1>
+    <p class="meta">Sample taken 24 November 2026 · Reviewed by Dr Sarah Patel on 27 November 2026</p>
+    <div class="summary">
+      <strong>Doctor's comment:</strong> Cholesterol is slightly raised and vitamin D is low. Other results are normal.
+      A nurse will call you on 18 December to talk about next steps.
+    </div>
+
+    <table>
+      <caption>Cholesterol</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Total cholesterol</td><td class="value">5.4 mmol/L<span class="range">Normal: under 5.0</span></td><td><span class="flag HIGH">High</span></td></tr>
+        <tr><td>LDL cholesterol</td><td class="value">3.3 mmol/L<span class="range">Normal: under 3.0</span></td><td><span class="flag HIGH">High</span></td></tr>
+        <tr><td>HDL cholesterol</td><td class="value">1.1 mmol/L<span class="range">Normal: above 1.0</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <caption>Diabetes check</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>HbA1c</td><td class="value">39 mmol/mol<span class="range">Normal: under 42</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <caption>Kidney function</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>eGFR</td><td class="value">over 90<span class="range">mL/min/1.73m² · Normal: over 90</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+        <tr><td>Creatinine</td><td class="value">82 µmol/L<span class="range">Normal: 59 to 104</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+        <tr><td>Sodium</td><td class="value">139 mmol/L<span class="range">Normal: 133 to 146</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+        <tr><td>Potassium</td><td class="value">4.3 mmol/L<span class="range">Normal: 3.5 to 5.3</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <caption>Liver, blood count and vitamins</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>ALT (liver)</td><td class="value">28 U/L<span class="range">Normal: under 41</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+        <tr><td>Haemoglobin</td><td class="value">148 g/L<span class="range">Normal: 130 to 170</span></td><td><span class="flag NORMAL">Normal</span></td></tr>
+        <tr><td>Vitamin D</td><td class="value">38 nmol/L<span class="range">Normal: 50 to 175</span></td><td><span class="flag LOW">Low</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Blood pressure</h2>
+    <p>138/86 mmHg, measured at the surgery on 24 November 2026. Target: below 140/90.</p>
+
+    <div class="app-actions" id="results-actions">
+      <button type="button" data-action="openAppointments">See my nurse call appointment</button>
+      <button type="button" class="secondary" data-action="close">Back to CareLink</button>
+    </div>
+  </section>
+
+  <section class="panel" id="record" aria-labelledby="record-h">
+    <h1 id="record-h">Your GP record</h1>
+    <p class="meta">Summary care record · Updated 27 November 2026</p>
+
+    <h2>Allergies</h2>
+    <p class="allergy">Penicillin: itchy rash (recorded 2 March 2019)</p>
+
+    <h2>Current medicines</h2>
+    <ul>
+      <li>Amlodipine 5mg tablets: take ONE once a day</li>
+      <li>Clenil Modulite 100micrograms/dose inhaler: TWO puffs twice a day</li>
+      <li>Salbutamol 100micrograms/dose inhaler: ONE or TWO puffs when needed</li>
+      <li>Colecalciferol 800 unit capsules: ONE once a day</li>
+    </ul>
+
+    <h2>Conditions</h2>
+    <ul>
+      <li>Asthma (diagnosed 2012)</li>
+      <li>High blood pressure (diagnosed 2025)</li>
+    </ul>
+
+    <h2>Vaccinations</h2>
+    <ul>
+      <li>Influenza (seasonal): 14 October 2026</li>
+      <li>Tetanus, diphtheria and polio booster: 3 March 2022</li>
+      <li>Hepatitis A: 21 August 2019</li>
+    </ul>
+
+    <div class="app-actions" id="record-actions">
+      <button type="button" class="secondary" data-action="close">Back to CareLink</button>
+    </div>
+  </section>
+</main>
+
+<footer>Demo page for the CareLink interview project. All patient details are fictional.</footer>
+
+<script>
+  // Show the section named in the URL hash (#results or #record).
+  function showSection() {
+    var id = (location.hash || '#results').substring(1);
+    if (id !== 'record') id = 'results';
+    ['results', 'record'].forEach(function (s) {
+      document.getElementById(s).classList.toggle('active', s === id);
+      var tab = document.getElementById('tab-' + s);
+      tab.classList.toggle('active', s === id);
+      if (s === id) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange', showSection);
+  showSection();
+
+  // Native bridge: only exists inside the CareLink app (and only for trusted origins).
+  var bridge = window.CareLinkBridge;
+  if (bridge) {
+    document.querySelectorAll('.app-actions').forEach(function (el) { el.classList.add('show'); });
+    document.querySelectorAll('button[data-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        bridge.postMessage(JSON.stringify({ action: btn.getAttribute('data-action') }));
+      });
+    });
+  }
+</script>
+</body>
+</html>

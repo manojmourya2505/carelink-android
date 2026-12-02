@@ -1,0 +1,115 @@
+package com.inouiw.carelink.ui
+
+import com.inouiw.carelink.MainDispatcherRule
+import com.inouiw.carelink.data.PrescriptionDataSource
+import com.inouiw.carelink.data.local.MedicationEntity
+import com.inouiw.carelink.data.local.PatientEntity
+import com.inouiw.carelink.ui.viewmodel.OrderStep
+import com.inouiw.carelink.ui.viewmodel.PrescriptionViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+private class FakePrescriptions : PrescriptionDataSource {
+    var requested: Pair<List<Long>, String>? = null
+
+    override fun repeatMedications(): Flow<List<MedicationEntity>> = flowOf(
+        listOf(
+            MedicationEntity(1, 1, "Amlodipine 5mg tablets", "Take ONE tablet once a day", "28 tablets", true, "2026-11-10"),
+            MedicationEntity(3, 1, "Salbutamol 100micrograms/dose inhaler", "Inhale ONE or TWO puffs when needed", "1 x 200 dose inhaler", true, "2026-09-15"),
+        )
+    )
+
+    override fun patient(): Flow<PatientEntity?> = flowOf(
+        PatientEntity(
+            1, "Manoj Mourya Neeli", "Manoj", "943 476 5919", "1995-06-14", "Male", "07700 900123",
+            "Maidstone", "Riverside Medical Centre", "12 Station Road", "Boots Pharmacy, High Street, Maidstone"
+        )
+    )
+
+    override suspend fun requestRepeatPrescription(medicationIds: List<Long>, pharmacy: String): Long {
+        requested = medicationIds to pharmacy
+        return 42
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PrescriptionViewModelTest {
+
+    @get:Rule val mainRule = MainDispatcherRule()
+
+    @Test
+    fun `loads repeat medicines and nominated pharmacy`() = runTest {
+        val vm = PrescriptionViewModel(FakePrescriptions())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        assertEquals(2, vm.state.value.medicines.size)
+        assertEquals("Boots Pharmacy, High Street, Maidstone", vm.state.value.pharmacy)
+        assertEquals(OrderStep.Choose, vm.state.value.step)
+    }
+
+    @Test
+    fun `cannot review an order with nothing selected`() = runTest {
+        val vm = PrescriptionViewModel(FakePrescriptions())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.review()
+
+        assertEquals(OrderStep.Choose, vm.state.value.step)
+    }
+
+    @Test
+    fun `toggling a medicine twice unselects it`() = runTest {
+        val vm = PrescriptionViewModel(FakePrescriptions())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.toggle(1)
+        assertEquals(setOf(1L), vm.state.value.selectedIds)
+
+        vm.toggle(1)
+        assertTrue(vm.state.value.selectedIds.isEmpty())
+    }
+
+    @Test
+    fun `choose, review and send saves the order and shows a reference`() = runTest {
+        val source = FakePrescriptions()
+        val vm = PrescriptionViewModel(source)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.toggle(1)
+        vm.toggle(3)
+        vm.review()
+        assertEquals(OrderStep.Review, vm.state.value.step)
+        assertEquals(listOf("Amlodipine 5mg tablets", "Salbutamol 100micrograms/dose inhaler"), vm.state.value.selected.map { it.name })
+
+        vm.submit()
+
+        assertEquals(OrderStep.Sent, vm.state.value.step)
+        assertEquals("RX-00042", vm.state.value.orderReference)
+        assertEquals(setOf(1L, 3L), source.requested?.first?.toSet())
+        assertEquals("Boots Pharmacy, High Street, Maidstone", source.requested?.second)
+    }
+
+    @Test
+    fun `reset clears the form for the next order`() = runTest {
+        val vm = PrescriptionViewModel(FakePrescriptions())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        vm.toggle(1)
+        vm.review()
+        vm.submit()
+
+        vm.reset()
+
+        assertEquals(OrderStep.Choose, vm.state.value.step)
+        assertTrue(vm.state.value.selectedIds.isEmpty())
+        assertNull(vm.state.value.orderReference)
+    }
+}
