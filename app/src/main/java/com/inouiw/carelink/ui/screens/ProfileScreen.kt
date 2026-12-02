@@ -26,6 +26,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,6 +46,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.inouiw.carelink.ui.biometric.BiometricAuth
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
+import com.inouiw.carelink.ui.viewmodel.ProfileEffect
+import com.inouiw.carelink.ui.viewmodel.ProfileIntent
 import com.inouiw.carelink.ui.viewmodel.ProfileUiState
 import com.inouiw.carelink.ui.viewmodel.ProfileViewModel
 import com.inouiw.carelink.ui.components.CareBottomBar
@@ -71,6 +74,15 @@ fun ProfileRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                ProfileEffect.LoggedOut -> onLoggedOut()
+            }
+        }
+    }
+
     ProfileScreen(
         state = state,
         onHome = onHome,
@@ -80,17 +92,14 @@ fun ProfileRoute(
                     context = context,
                     title = "Turn on biometric login",
                     subtitle = "Confirm it's you",
-                    onSuccess = { viewModel.setBiometric(true) },
+                    onSuccess = { viewModel.onIntent(ProfileIntent.SetBiometric(true)) },
                     onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
                 )
             } else {
-                viewModel.setBiometric(false)
+                viewModel.onIntent(ProfileIntent.SetBiometric(false))
             }
         },
-        onLogout = {
-            viewModel.logout()
-            onLoggedOut()
-        }
+        onLogout = { viewModel.onIntent(ProfileIntent.Logout) }
     )
 }
 

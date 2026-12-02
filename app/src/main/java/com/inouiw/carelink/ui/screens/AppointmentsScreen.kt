@@ -59,6 +59,7 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
+import com.inouiw.carelink.ui.viewmodel.AppointmentsIntent
 import com.inouiw.carelink.ui.viewmodel.AppointmentsUiState
 import com.inouiw.carelink.ui.viewmodel.AppointmentsViewModel
 import kotlinx.coroutines.launch
@@ -70,7 +71,12 @@ fun AppointmentsRoute(
     viewModel: AppointmentsViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AppointmentsScreen(state, onBack, onOpen, viewModel::selectTab)
+    AppointmentsScreen(
+        state = state,
+        onBack = onBack,
+        onOpen = onOpen,
+        onSelectTab = { viewModel.onIntent(AppointmentsIntent.SelectTab(it)) },
+    )
 }
 
 @Composable

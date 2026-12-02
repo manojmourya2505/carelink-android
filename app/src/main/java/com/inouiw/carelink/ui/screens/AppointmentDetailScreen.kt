@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +58,8 @@ import com.inouiw.carelink.ui.theme.Ink
 import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
+import com.inouiw.carelink.ui.viewmodel.AppointmentDetailEffect
+import com.inouiw.carelink.ui.viewmodel.AppointmentDetailIntent
 import com.inouiw.carelink.ui.viewmodel.AppointmentDetailViewModel
 import java.time.ZoneId
 
@@ -69,6 +72,16 @@ fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                AppointmentDetailEffect.Cancelled -> {
+                    Toast.makeText(context, "Appointment cancelled", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     val appt = state.appointment
     if (appt == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -80,11 +93,7 @@ fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
         appt = appt,
         onBack = onBack,
         onAddToCalendar = { addToCalendar(context, appt) },
-        onConfirmCancel = {
-            viewModel.cancel {
-                Toast.makeText(context, "Appointment cancelled", Toast.LENGTH_SHORT).show()
-            }
-        }
+        onConfirmCancel = { viewModel.onIntent(AppointmentDetailIntent.CancelConfirmed) }
     )
 }
 

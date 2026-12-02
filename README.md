@@ -19,18 +19,26 @@ A demo Android app inspired by the NHS App. It is a UI and data-layer prototype 
 - Kotlin, Jetpack Compose, Material 3
 - Room (local database), Kotlin coroutines and Flow
 - AndroidX Biometric, AndroidX WebKit (`WebViewAssetLoader`)
-- MVVM with a small manual dependency container (`di/AppContainer.kt`)
+- MVI (Model-View-Intent) with a small manual dependency container (`di/AppContainer.kt`)
 - Min SDK 26, target SDK 37
 - JUnit, kotlinx-coroutines-test, Compose UI tests, Room in-memory tests
 
 ## Architecture
 
+MVI (Model-View-Intent), layered over a repository and Room:
+
 ```
-UI (Compose screens)  →  ViewModel  →  Repository  →  Room DAO
-                                           ↑
-                                  AuthDataSource / PrescriptionDataSource
-                                  (interfaces, so tests can use fakes)
+Compose screen  --intent-->  ViewModel  --reads/writes-->  Repository  -->  Room DAO
+      ^                          |
+      +----- state (one object) -+
+      +----- effects (one-off: toast, done) ----------------+
 ```
+
+- **State**: each screen renders one immutable `UiState` object.
+- **Intents**: every user action is a sealed `UiIntent` sent to `onIntent()`.
+- **Effects**: one-off results (toasts, "logged out") are sent once and never replayed.
+- **Navigation**: back and screen-to-screen moves are callbacks from the navigation host (see decision 10).
+- The shared base class is [ui/mvi/MviViewModel.kt](app/src/main/java/com/inouiw/carelink/ui/mvi/MviViewModel.kt).
 
 Main source folders under `app/src/main/java/com/inouiw/carelink/`:
 
@@ -76,7 +84,7 @@ The app also keeps a bundled copy under `app/src/main/assets/web/`, used only if
 
 ## Decisions
 
-Design decisions and their reasons are recorded in [docs/decisions.md](docs/decisions.md).
+Design decisions and their reasons are recorded in [docs/decisions.md](docs/decisions.md), including the switch to MVI (decision 10).
 
 ## Author
 

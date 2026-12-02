@@ -1,14 +1,13 @@
 package com.inouiw.carelink.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.inouiw.carelink.data.AuthDataSource
 import com.inouiw.carelink.data.LoginResult
 import com.inouiw.carelink.data.local.UserEntity
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import com.inouiw.carelink.ui.mvi.MviViewModel
+import com.inouiw.carelink.ui.mvi.UiEffect
+import com.inouiw.carelink.ui.mvi.UiIntent
+import com.inouiw.carelink.ui.mvi.UiState
 import kotlinx.coroutines.launch
 
 data class LoginUiState(
@@ -17,67 +16,74 @@ data class LoginUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val biometricUserEmail: String? = null,   // shows "Unlock with fingerprint" when set
-)
+) : UiState
 
-sealed interface LoginEvent {
-    data object GoToBiometricSetup : LoginEvent
-    data object GoToHome : LoginEvent
+sealed interface LoginIntent : UiIntent {
+    data class EmailChanged(val value: String) : LoginIntent
+    data class PasswordChanged(val value: String) : LoginIntent
+    data object Submit : LoginIntent
+    /** BiometricPrompt reported success. */
+    data object BiometricSucceeded : LoginIntent
+    data class BiometricFailed(val message: String) : LoginIntent
 }
 
-class LoginViewModel(private val repository: AuthDataSource) : ViewModel() {
+sealed interface LoginEffect : UiEffect {
+    data object GoToBiometricSetup : LoginEffect
+    data object GoToHome : LoginEffect
+}
 
-    private val _state = MutableStateFlow(LoginUiState())
-    val state: StateFlow<LoginUiState> = _state.asStateFlow()
-
-    private val _events = MutableStateFlow<LoginEvent?>(null)
-    val events: StateFlow<LoginEvent?> = _events.asStateFlow()
+class LoginViewModel(private val repository: AuthDataSource) :
+    MviViewModel<LoginUiState, LoginIntent, LoginEffect>(LoginUiState()) {
 
     private var biometricUser: UserEntity? = null
 
     init {
-        refreshBiometricUser()
-    }
-
-    fun refreshBiometricUser() {
         viewModelScope.launch {
             biometricUser = repository.biometricUser()
-            _state.update { it.copy(biometricUserEmail = biometricUser?.email) }
+            reduce { copy(biometricUserEmail = biometricUser?.email) }
         }
     }
 
-    fun onEmailChange(value: String) = _state.update { it.copy(email = value, error = null) }
-    fun onPasswordChange(value: String) = _state.update { it.copy(password = value, error = null) }
-
-    fun submit() {
-        val s = _state.value
-        when {
-            s.email.isBlank() -> return _state.update { it.copy(error = "Enter your email address") }
-            !s.email.contains('@') -> return _state.update { it.copy(error = "Enter an email address in the correct format, like name@example.com") }
-            s.password.isBlank() -> return _state.update { it.copy(error = "Enter your password") }
+    override fun handle(intent: LoginIntent) {
+        when (intent) {
+            is LoginIntent.EmailChanged -> reduce { copy(email = intent.value, error = null) }
+            is LoginIntent.PasswordChanged -> reduce { copy(password = intent.value, error = null) }
+            LoginIntent.Submit -> submit()
+            LoginIntent.BiometricSucceeded -> biometricSucceeded()
+            is LoginIntent.BiometricFailed -> reduce { copy(error = intent.message) }
         }
-        _state.update { it.copy(isLoading = true, error = null) }
+    }
+
+    private fun submit() {
+        val s = currentState
+        val validationError = when {
+            s.email.isBlank() -> "Enter your email address"
+            !s.email.contains('@') -> "Enter an email address in the correct format, like name@example.com"
+            s.password.isBlank() -> "Enter your password"
+            else -> null
+        }
+        if (validationError != null) {
+            reduce { copy(error = validationError) }
+            return
+        }
+        reduce { copy(isLoading = true, error = null) }
         viewModelScope.launch {
             when (val result = repository.login(s.email, s.password)) {
                 is LoginResult.Success -> {
-                    _state.update { it.copy(isLoading = false, password = "") }
-                    _events.value = if (result.biometricEnabled) LoginEvent.GoToHome else LoginEvent.GoToBiometricSetup
+                    reduce { copy(isLoading = false, password = "") }
+                    sendEffect(
+                        if (result.biometricEnabled) LoginEffect.GoToHome else LoginEffect.GoToBiometricSetup
+                    )
                 }
                 LoginResult.InvalidCredentials ->
-                    _state.update { it.copy(isLoading = false, error = "Email or password is not correct") }
+                    reduce { copy(isLoading = false, error = "Email or password is not correct") }
             }
         }
     }
 
-    /** Call after BiometricPrompt reports success. */
-    fun onBiometricSuccess() {
+    private fun biometricSucceeded() {
         val user = biometricUser ?: return
         repository.startBiometricSession(user)
-        _events.value = LoginEvent.GoToHome
-    }
-
-    fun onBiometricError(message: String) = _state.update { it.copy(error = message) }
-
-    fun eventHandled() {
-        _events.value = null
+        sendEffect(LoginEffect.GoToHome)
     }
 }

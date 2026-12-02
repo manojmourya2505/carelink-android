@@ -94,3 +94,20 @@ Short records of the significant technical decisions in CareLink. Each one says 
 **Decision:** Pin KSP to `2.2.10-2.0.2` and set `android.disallowKotlinSourceSets=false` in `gradle.properties`.
 
 **Consequences:** The build works today. The flag is a workaround, so it should be removed once Room and KSP support AGP 9's built-in Kotlin directly.
+
+## 10. MVI instead of plain MVVM
+
+**Status:** accepted
+
+**Context:** The team's standard is MVI. Plain ViewModels exposed several separate flows (state, events, a refresh method) that the screen had to coordinate, and one-off events were stored in state, so they could fire twice after a rotation.
+
+**Decision:**
+- Every ViewModel extends `MviViewModel<State, Intent, Effect>` ([ui/mvi/MviViewModel.kt](../app/src/main/java/com/inouiw/carelink/ui/mvi/MviViewModel.kt)).
+- The screen renders one `state` and sends `Intent`s through `onIntent()`. Only the ViewModel changes state, through `reduce {}`.
+- One-off results (toast, "logged out", "order sent") go out as `Effect`s through a buffered channel, so they are delivered once.
+- Navigation (back, moving to another screen) stays a callback from the navigation host. Effects are used only for results the ViewModel produces. Splash has no logic, so it has no ViewModel.
+
+**Consequences:**
+- Every state change goes through one place, which makes tests simpler: send intents, check the state and the effects.
+- More types per screen (a state, an intent, an effect), which is the cost of MVI.
+- The health record page is also an MVI screen, with progress, error and retry as intents.

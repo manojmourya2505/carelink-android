@@ -59,6 +59,7 @@ import com.inouiw.carelink.ui.theme.Success
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
 import com.inouiw.carelink.ui.viewmodel.OrderStep
+import com.inouiw.carelink.ui.viewmodel.PrescriptionIntent
 import com.inouiw.carelink.ui.viewmodel.PrescriptionUiState
 import com.inouiw.carelink.ui.viewmodel.PrescriptionViewModel
 
@@ -70,15 +71,22 @@ fun OrderPrescriptionRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Fresh form each time the screen opens.
-    DisposableEffect(Unit) { onDispose { viewModel.reset() } }
-    BackHandler(enabled = state.step == OrderStep.Review) { viewModel.backToChoose() }
+    DisposableEffect(viewModel) {
+        viewModel.onIntent(PrescriptionIntent.Reset)
+        onDispose { viewModel.onIntent(PrescriptionIntent.Reset) }
+    }
+    BackHandler(enabled = state.step == OrderStep.Review) {
+        viewModel.onIntent(PrescriptionIntent.BackToChoose)
+    }
 
     OrderPrescriptionScreen(
         state = state,
-        onBack = { if (state.step == OrderStep.Review) viewModel.backToChoose() else onBack() },
-        onToggle = viewModel::toggle,
-        onReview = viewModel::review,
-        onSubmit = viewModel::submit,
+        onBack = {
+            if (state.step == OrderStep.Review) viewModel.onIntent(PrescriptionIntent.BackToChoose) else onBack()
+        },
+        onToggle = { viewModel.onIntent(PrescriptionIntent.ToggleMedicine(it)) },
+        onReview = { viewModel.onIntent(PrescriptionIntent.Review) },
+        onSubmit = { viewModel.onIntent(PrescriptionIntent.Submit) },
         onDone = onFinished,
     )
 }

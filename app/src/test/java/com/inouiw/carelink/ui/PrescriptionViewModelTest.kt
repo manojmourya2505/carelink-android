@@ -5,12 +5,10 @@ import com.inouiw.carelink.data.PrescriptionDataSource
 import com.inouiw.carelink.data.local.MedicationEntity
 import com.inouiw.carelink.data.local.PatientEntity
 import com.inouiw.carelink.ui.viewmodel.OrderStep
+import com.inouiw.carelink.ui.viewmodel.PrescriptionIntent
 import com.inouiw.carelink.ui.viewmodel.PrescriptionViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -41,15 +39,13 @@ private class FakePrescriptions : PrescriptionDataSource {
     }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class PrescriptionViewModelTest {
 
     @get:Rule val mainRule = MainDispatcherRule()
 
     @Test
-    fun `loads repeat medicines and nominated pharmacy`() = runTest {
+    fun `loads repeat medicines and nominated pharmacy`() {
         val vm = PrescriptionViewModel(FakePrescriptions())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
 
         assertEquals(2, vm.state.value.medicines.size)
         assertEquals("Boots Pharmacy, High Street, Maidstone", vm.state.value.pharmacy)
@@ -57,40 +53,37 @@ class PrescriptionViewModelTest {
     }
 
     @Test
-    fun `cannot review an order with nothing selected`() = runTest {
+    fun `cannot review an order with nothing selected`() {
         val vm = PrescriptionViewModel(FakePrescriptions())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
 
-        vm.review()
+        vm.onIntent(PrescriptionIntent.Review)
 
         assertEquals(OrderStep.Choose, vm.state.value.step)
     }
 
     @Test
-    fun `toggling a medicine twice unselects it`() = runTest {
+    fun `toggling a medicine twice unselects it`() {
         val vm = PrescriptionViewModel(FakePrescriptions())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
 
-        vm.toggle(1)
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(1))
         assertEquals(setOf(1L), vm.state.value.selectedIds)
 
-        vm.toggle(1)
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(1))
         assertTrue(vm.state.value.selectedIds.isEmpty())
     }
 
     @Test
-    fun `choose, review and send saves the order and shows a reference`() = runTest {
+    fun `choose, review and send saves the order and shows a reference`() {
         val source = FakePrescriptions()
         val vm = PrescriptionViewModel(source)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
 
-        vm.toggle(1)
-        vm.toggle(3)
-        vm.review()
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(1))
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(3))
+        vm.onIntent(PrescriptionIntent.Review)
         assertEquals(OrderStep.Review, vm.state.value.step)
         assertEquals(listOf("Amlodipine 5mg tablets", "Salbutamol 100micrograms/dose inhaler"), vm.state.value.selected.map { it.name })
 
-        vm.submit()
+        vm.onIntent(PrescriptionIntent.Submit)
 
         assertEquals(OrderStep.Sent, vm.state.value.step)
         assertEquals("RX-00042", vm.state.value.orderReference)
@@ -99,17 +92,29 @@ class PrescriptionViewModelTest {
     }
 
     @Test
-    fun `reset clears the form for the next order`() = runTest {
+    fun `back from review returns to choose and keeps the selection`() {
         val vm = PrescriptionViewModel(FakePrescriptions())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
-        vm.toggle(1)
-        vm.review()
-        vm.submit()
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(1))
+        vm.onIntent(PrescriptionIntent.Review)
 
-        vm.reset()
+        vm.onIntent(PrescriptionIntent.BackToChoose)
+
+        assertEquals(OrderStep.Choose, vm.state.value.step)
+        assertEquals(setOf(1L), vm.state.value.selectedIds)
+    }
+
+    @Test
+    fun `reset clears the form for the next order`() {
+        val vm = PrescriptionViewModel(FakePrescriptions())
+        vm.onIntent(PrescriptionIntent.ToggleMedicine(1))
+        vm.onIntent(PrescriptionIntent.Review)
+        vm.onIntent(PrescriptionIntent.Submit)
+
+        vm.onIntent(PrescriptionIntent.Reset)
 
         assertEquals(OrderStep.Choose, vm.state.value.step)
         assertTrue(vm.state.value.selectedIds.isEmpty())
         assertNull(vm.state.value.orderReference)
+        assertEquals(2, vm.state.value.medicines.size) // medicines stay loaded
     }
 }

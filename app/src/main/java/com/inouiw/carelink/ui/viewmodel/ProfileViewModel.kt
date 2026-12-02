@@ -1,12 +1,12 @@
 package com.inouiw.carelink.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.inouiw.carelink.data.CareLinkRepository
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import com.inouiw.carelink.ui.mvi.MviViewModel
+import com.inouiw.carelink.ui.mvi.UiEffect
+import com.inouiw.carelink.ui.mvi.UiIntent
+import com.inouiw.carelink.ui.mvi.UiState
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -20,28 +20,49 @@ data class ProfileUiState(
     val practice: String = "",
     val email: String = "",
     val biometricEnabled: Boolean = false,
-)
+) : UiState
 
-class ProfileViewModel(private val repository: CareLinkRepository) : ViewModel() {
+sealed interface ProfileIntent : UiIntent {
+    /** Biometric switch changed. Turning it on is confirmed by a prompt in the UI first. */
+    data class SetBiometric(val enabled: Boolean) : ProfileIntent
+    data object Logout : ProfileIntent
+}
 
-    val state: StateFlow<ProfileUiState> = combine(repository.patient(), repository.currentUser()) { patient, user ->
-        ProfileUiState(
-            fullName = patient?.fullName.orEmpty(),
-            initials = patient?.fullName.orEmpty().split(" ").filter { it.isNotBlank() }
-                .let { parts -> listOfNotNull(parts.firstOrNull(), parts.lastOrNull()).joinToString("") { it.take(1) } },
-            nhsNumber = patient?.nhsNumber.orEmpty(),
-            dateOfBirth = patient?.dateOfBirth?.let {
-                LocalDate.parse(it).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK))
-            }.orEmpty(),
-            practice = patient?.gpPractice.orEmpty(),
-            email = user?.email.orEmpty(),
-            biometricEnabled = user?.biometricEnabled == true,
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
+sealed interface ProfileEffect : UiEffect {
+    data object LoggedOut : ProfileEffect
+}
 
-    fun setBiometric(enabled: Boolean) {
-        viewModelScope.launch { repository.setBiometricEnabled(enabled) }
+class ProfileViewModel(private val repository: CareLinkRepository) :
+    MviViewModel<ProfileUiState, ProfileIntent, ProfileEffect>(ProfileUiState()) {
+
+    init {
+        viewModelScope.launch {
+            combine(repository.patient(), repository.currentUser()) { patient, user ->
+                ProfileUiState(
+                    fullName = patient?.fullName.orEmpty(),
+                    initials = patient?.fullName.orEmpty().split(" ").filter { it.isNotBlank() }
+                        .let { parts -> listOfNotNull(parts.firstOrNull(), parts.lastOrNull()).joinToString("") { it.take(1) } },
+                    nhsNumber = patient?.nhsNumber.orEmpty(),
+                    dateOfBirth = patient?.dateOfBirth?.let {
+                        LocalDate.parse(it).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK))
+                    }.orEmpty(),
+                    practice = patient?.gpPractice.orEmpty(),
+                    email = user?.email.orEmpty(),
+                    biometricEnabled = user?.biometricEnabled == true,
+                )
+            }.collect { loaded -> reduce { loaded } }
+        }
     }
 
-    fun logout() = repository.logout()
+    override fun handle(intent: ProfileIntent) {
+        when (intent) {
+            is ProfileIntent.SetBiometric -> viewModelScope.launch {
+                repository.setBiometricEnabled(intent.enabled)
+            }
+            ProfileIntent.Logout -> {
+                repository.logout()
+                sendEffect(ProfileEffect.LoggedOut)
+            }
+        }
+    }
 }

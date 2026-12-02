@@ -62,7 +62,8 @@ import com.inouiw.carelink.ui.theme.Muted
 import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
-import com.inouiw.carelink.ui.viewmodel.LoginEvent
+import com.inouiw.carelink.ui.viewmodel.LoginEffect
+import com.inouiw.carelink.ui.viewmodel.LoginIntent
 import com.inouiw.carelink.ui.viewmodel.LoginUiState
 import com.inouiw.carelink.ui.viewmodel.LoginViewModel
 
@@ -73,31 +74,29 @@ fun LoginRoute(
     viewModel: LoginViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val event by viewModel.events.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    LaunchedEffect(Unit) { viewModel.refreshBiometricUser() }
-    LaunchedEffect(event) {
-        when (event) {
-            LoginEvent.GoToBiometricSetup -> onGoToBiometricSetup()
-            LoginEvent.GoToHome -> onGoToHome()
-            null -> Unit
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                LoginEffect.GoToBiometricSetup -> onGoToBiometricSetup()
+                LoginEffect.GoToHome -> onGoToHome()
+            }
         }
-        if (event != null) viewModel.eventHandled()
     }
 
     LoginScreen(
         state = state,
-        onEmailChange = viewModel::onEmailChange,
-        onPasswordChange = viewModel::onPasswordChange,
-        onSubmit = viewModel::submit,
+        onEmailChange = { viewModel.onIntent(LoginIntent.EmailChanged(it)) },
+        onPasswordChange = { viewModel.onIntent(LoginIntent.PasswordChanged(it)) },
+        onSubmit = { viewModel.onIntent(LoginIntent.Submit) },
         onBiometric = {
             BiometricAuth.prompt(
                 context = context,
                 title = "Unlock CareLink",
                 subtitle = "Use your fingerprint, face or phone PIN",
-                onSuccess = viewModel::onBiometricSuccess,
-                onError = viewModel::onBiometricError,
+                onSuccess = { viewModel.onIntent(LoginIntent.BiometricSucceeded) },
+                onError = { viewModel.onIntent(LoginIntent.BiometricFailed(it)) },
             )
         }
     )

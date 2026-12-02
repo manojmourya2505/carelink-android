@@ -4,8 +4,10 @@ import com.inouiw.carelink.MainDispatcherRule
 import com.inouiw.carelink.data.AuthDataSource
 import com.inouiw.carelink.data.LoginResult
 import com.inouiw.carelink.data.local.UserEntity
-import com.inouiw.carelink.ui.viewmodel.LoginEvent
+import com.inouiw.carelink.ui.viewmodel.LoginEffect
+import com.inouiw.carelink.ui.viewmodel.LoginIntent
 import com.inouiw.carelink.ui.viewmodel.LoginViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,8 +40,8 @@ class LoginViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
     private fun LoginViewModel.enter(email: String, password: String) {
-        onEmailChange(email)
-        onPasswordChange(password)
+        onIntent(LoginIntent.EmailChanged(email))
+        onIntent(LoginIntent.PasswordChanged(password))
     }
 
     @Test
@@ -47,9 +49,9 @@ class LoginViewModelTest {
         val vm = LoginViewModel(FakeAuth(biometricEnabled = false))
 
         vm.enter("manojmourya@gmail.com", "test1234")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
-        assertEquals(LoginEvent.GoToBiometricSetup, vm.events.value)
+        assertEquals(LoginEffect.GoToBiometricSetup, vm.effects.first())
         assertNull(vm.state.value.error)
         assertEquals("", vm.state.value.password) // password cleared from memory/UI
         assertFalse(vm.state.value.isLoading)
@@ -60,9 +62,9 @@ class LoginViewModelTest {
         val vm = LoginViewModel(FakeAuth(biometricEnabled = true))
 
         vm.enter("manojmourya@gmail.com", "test1234")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
-        assertEquals(LoginEvent.GoToHome, vm.events.value)
+        assertEquals(LoginEffect.GoToHome, vm.effects.first())
     }
 
     @Test
@@ -70,10 +72,9 @@ class LoginViewModelTest {
         val vm = LoginViewModel(FakeAuth())
 
         vm.enter("manojmourya@gmail.com", "wrong-password")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
         assertEquals("Email or password is not correct", vm.state.value.error)
-        assertNull(vm.events.value)
         assertFalse(vm.state.value.isLoading)
     }
 
@@ -83,7 +84,7 @@ class LoginViewModelTest {
         val vm = LoginViewModel(auth)
 
         vm.enter("", "test1234")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
         assertEquals("Enter your email address", vm.state.value.error)
         assertEquals(0, auth.loginCalls)
@@ -95,7 +96,7 @@ class LoginViewModelTest {
         val vm = LoginViewModel(auth)
 
         vm.enter("manojmourya", "test1234")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
         assertEquals("Enter an email address in the correct format, like name@example.com", vm.state.value.error)
         assertEquals(0, auth.loginCalls)
@@ -105,9 +106,9 @@ class LoginViewModelTest {
     fun `typing clears the previous error`() = runTest {
         val vm = LoginViewModel(FakeAuth())
         vm.enter("manojmourya@gmail.com", "wrong")
-        vm.submit()
+        vm.onIntent(LoginIntent.Submit)
 
-        vm.onPasswordChange("test123")
+        vm.onIntent(LoginIntent.PasswordChanged("test123"))
 
         assertNull(vm.state.value.error)
     }
@@ -119,9 +120,18 @@ class LoginViewModelTest {
         val vm = LoginViewModel(auth)
 
         assertEquals("manojmourya@gmail.com", vm.state.value.biometricUserEmail)
-        vm.onBiometricSuccess()
+        vm.onIntent(LoginIntent.BiometricSucceeded)
 
         assertEquals(saved, auth.startedSessionFor)
-        assertEquals(LoginEvent.GoToHome, vm.events.value)
+        assertEquals(LoginEffect.GoToHome, vm.effects.first())
+    }
+
+    @Test
+    fun `biometric failure shows the prompt's message`() = runTest {
+        val vm = LoginViewModel(FakeAuth())
+
+        vm.onIntent(LoginIntent.BiometricFailed("Too many attempts"))
+
+        assertEquals("Too many attempts", vm.state.value.error)
     }
 }

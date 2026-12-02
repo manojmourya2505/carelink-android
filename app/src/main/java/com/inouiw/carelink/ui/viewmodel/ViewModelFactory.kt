@@ -14,10 +14,12 @@ private fun CreationExtras.repository(): CareLinkRepository =
 object AppViewModels {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer { LoginViewModel(repository()) }
+        initializer { BiometricSetupViewModel(repository()) }
         initializer { HomeViewModel(repository()) }
         initializer { AppointmentsViewModel(repository()) }
         initializer { PrescriptionViewModel(repository()) }
         initializer { ProfileViewModel(repository()) }
+        initializer { HealthRecordViewModel() }
     }
 
     fun appointmentDetail(id: Long): ViewModelProvider.Factory = viewModelFactory {

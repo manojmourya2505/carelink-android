@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,31 +52,39 @@ import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.theme.Success
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.viewmodel.AppViewModels
-import com.inouiw.carelink.ui.viewmodel.ProfileViewModel
+import com.inouiw.carelink.ui.viewmodel.BiometricSetupEffect
+import com.inouiw.carelink.ui.viewmodel.BiometricSetupIntent
+import com.inouiw.carelink.ui.viewmodel.BiometricSetupViewModel
 
 @Composable
 fun BiometricRoute(
     onDone: () -> Unit,
-    viewModel: ProfileViewModel = viewModel(factory = AppViewModels.Factory),
+    viewModel: BiometricSetupViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val context = LocalContext.current
-    var error by remember { mutableStateOf<String?>(null) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                BiometricSetupEffect.Done -> onDone()
+            }
+        }
+    }
+
     BiometricScreen(
-        error = error,
+        error = state.error,
         onTurnOn = {
             // Confirm with a real prompt before saving the setting.
             BiometricAuth.prompt(
                 context = context,
                 title = "Turn on biometric login",
                 subtitle = "Confirm it's you",
-                onSuccess = {
-                    viewModel.setBiometric(true)
-                    onDone()
-                },
-                onError = { error = it }
+                onSuccess = { viewModel.onIntent(BiometricSetupIntent.TurnOn) },
+                onError = { viewModel.onIntent(BiometricSetupIntent.PromptFailed(it)) }
             )
         },
-        onNotNow = onDone
+        onNotNow = { viewModel.onIntent(BiometricSetupIntent.NotNow) }
     )
 }
 

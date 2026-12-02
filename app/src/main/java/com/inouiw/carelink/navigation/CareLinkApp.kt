@@ -14,7 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.inouiw.carelink.ui.screens.AppointmentDetailRoute
 import com.inouiw.carelink.ui.screens.AppointmentsRoute
 import com.inouiw.carelink.ui.screens.BiometricRoute
-import com.inouiw.carelink.ui.screens.HealthRecordScreen
+import com.inouiw.carelink.ui.screens.HealthRecordRoute
 import com.inouiw.carelink.ui.screens.HomeRoute
 import com.inouiw.carelink.ui.screens.LoginRoute
 import com.inouiw.carelink.ui.screens.OrderPrescriptionRoute
@@ -108,7 +108,7 @@ fun CareLinkApp() {
         )
         is Route.AppointmentDetail -> AppointmentDetailRoute(appointmentId = route.id, onBack = ::back)
         Route.OrderPrescription -> OrderPrescriptionRoute(onBack = ::back, onFinished = { startFresh(Route.Home) })
-        is Route.Web -> HealthRecordScreen(
+        is Route.Web -> HealthRecordRoute(
             section = route.section,
             onBack = ::back,
             onOpenAppointments = { back(); go(Route.Appointments) }

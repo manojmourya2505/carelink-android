@@ -28,7 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,6 +50,12 @@ import com.inouiw.carelink.R
 import com.inouiw.carelink.ui.components.CareIcon
 import com.inouiw.carelink.ui.components.PrimaryButton
 import com.inouiw.carelink.ui.components.StatusBarIcons
+import com.inouiw.carelink.ui.viewmodel.AppViewModels
+import com.inouiw.carelink.ui.viewmodel.HealthRecordIntent
+import com.inouiw.carelink.ui.viewmodel.HealthRecordUiState
+import com.inouiw.carelink.ui.viewmodel.HealthRecordViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.inouiw.carelink.ui.theme.Border
 import com.inouiw.carelink.ui.theme.Body
 import com.inouiw.carelink.ui.theme.CareLinkTheme
@@ -88,15 +94,31 @@ enum class WebSection(val anchor: String, val title: String) {
 }
 
 @Composable
+fun HealthRecordRoute(
+    section: WebSection,
+    onBack: () -> Unit,
+    onOpenAppointments: () -> Unit,
+    viewModel: HealthRecordViewModel = viewModel(factory = AppViewModels.Factory),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    HealthRecordScreen(
+        section = section,
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        onOpenAppointments = onOpenAppointments,
+    )
+}
+
+@Composable
 fun HealthRecordScreen(
     section: WebSection,
+    state: HealthRecordUiState,
+    onIntent: (HealthRecordIntent) -> Unit,
     onBack: () -> Unit,
     onOpenAppointments: () -> Unit,
 ) {
     StatusBarIcons(lightIcons = true)
-    var progress by remember { mutableFloatStateOf(0f) }
-    var loadError by remember { mutableStateOf(false) }
-    var reloadKey by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().background(SurfaceWhite)) {
         // ---- Native header
@@ -132,7 +154,7 @@ fun HealthRecordScreen(
             }
         }
         LinearProgressIndicator(
-            progress = { if (progress >= 1f) 1f else progress },
+            progress = { if (state.progress >= 1f) 1f else state.progress },
             color = Magenta,
             trackColor = PurpleTint,
             modifier = Modifier.fillMaxWidth().height(3.dp)
@@ -143,7 +165,7 @@ fun HealthRecordScreen(
             when {
                 LocalInspectionMode.current ->
                     Text("WebView (shows on device)", color = Muted, modifier = Modifier.align(Alignment.Center))
-                loadError -> Column(
+                state.loadFailed -> Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.align(Alignment.Center).padding(32.dp)
@@ -154,13 +176,13 @@ fun HealthRecordScreen(
                         color = Body,
                         textAlign = TextAlign.Center
                     )
-                    PrimaryButton("Try again", onClick = { loadError = false; reloadKey++ })
+                    PrimaryButton("Try again", onClick = { onIntent(HealthRecordIntent.TryAgain) })
                 }
                 else -> PartnerWebView(
                     url = "${WebContent.baseUrl}#${section.anchor}",
-                    reloadKey = reloadKey,
-                    onProgress = { progress = it },
-                    onError = { loadError = true },
+                    reloadKey = state.reloadKey,
+                    onProgress = { onIntent(HealthRecordIntent.PageProgress(it)) },
+                    onError = { onIntent(HealthRecordIntent.PageFailed) },
                     onBridgeClose = onBack,
                     onBridgeOpenAppointments = onOpenAppointments,
                 )
@@ -256,5 +278,7 @@ private fun PartnerWebView(
 @Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun HealthRecordPreview() {
-    CareLinkTheme { HealthRecordScreen(WebSection.Results, onBack = {}, onOpenAppointments = {}) }
+    CareLinkTheme {
+        HealthRecordScreen(WebSection.Results, HealthRecordUiState(), onIntent = {}, onBack = {}, onOpenAppointments = {})
+    }
 }
