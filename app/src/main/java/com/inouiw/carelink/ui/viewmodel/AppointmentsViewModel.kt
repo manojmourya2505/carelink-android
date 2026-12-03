@@ -12,22 +12,17 @@ import com.inouiw.carelink.ui.model.AppointmentUi
 import com.inouiw.carelink.ui.model.toUi
 import kotlinx.coroutines.launch
 
-// ---- Appointment list
-
-// What the list shows: the selected tab, upcoming and past appointments.
 data class AppointmentsUiState(
-    val selectedTab: Int = 0,          // 0 upcoming, 1 past
+    val selectedTab: Int = 0,
     val upcoming: List<AppointmentUi> = emptyList(),
     val past: List<AppointmentUi> = emptyList(),
     val isLoading: Boolean = true,
 ) : UiState
 
-// Action: the user tapped the Upcoming or Past tab.
 sealed interface AppointmentsIntent : UiIntent {
     data class SelectTab(val index: Int) : AppointmentsIntent
 }
 
-// Loads all appointments and splits them into upcoming and past, sorted by date.
 class AppointmentsViewModel(repository: CareLinkRepository) :
     MviViewModel<AppointmentsUiState, AppointmentsIntent, UiEffect>(AppointmentsUiState()) {
 
@@ -53,25 +48,19 @@ class AppointmentsViewModel(repository: CareLinkRepository) :
     }
 }
 
-// ---- Appointment detail
-
-// What the detail page shows: one appointment, and whether it's still loading.
 data class AppointmentDetailUiState(
     val appointment: AppointmentUi? = null,
     val isLoading: Boolean = true,
 ) : UiState
 
-// Action: the user confirmed cancelling the appointment.
 sealed interface AppointmentDetailIntent : UiIntent {
     data object CancelConfirmed : AppointmentDetailIntent
 }
 
-// One-time result: the appointment was cancelled (a message is shown).
 sealed interface AppointmentDetailEffect : UiEffect {
     data object Cancelled : AppointmentDetailEffect
 }
 
-// Loads one appointment, and cancels it in the database when asked.
 class AppointmentDetailViewModel(
     private val repository: CareLinkRepository,
     private val appointmentId: Long,

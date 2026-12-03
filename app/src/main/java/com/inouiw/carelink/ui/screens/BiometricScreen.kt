@@ -58,7 +58,6 @@ import com.inouiw.carelink.ui.viewmodel.BiometricSetupEffect
 import com.inouiw.carelink.ui.viewmodel.BiometricSetupIntent
 import com.inouiw.carelink.ui.viewmodel.BiometricSetupViewModel
 
-// Connects the screen to its ViewModel and runs the fingerprint prompt.
 @Composable
 fun BiometricRoute(
     onDone: () -> Unit,
@@ -78,7 +77,6 @@ fun BiometricRoute(
     BiometricScreen(
         error = state.error,
         onTurnOn = {
-            // Confirm with a real prompt before saving the setting.
             BiometricAuth.prompt(
                 context = context,
                 title = "Turn on biometric login",
@@ -91,7 +89,6 @@ fun BiometricRoute(
     )
 }
 
-// Draws the screen with the Turn on and Not now buttons.
 @Composable
 fun BiometricScreen(error: String?, onTurnOn: () -> Unit, onNotNow: () -> Unit) {
     StatusBarIcons(lightIcons = false)

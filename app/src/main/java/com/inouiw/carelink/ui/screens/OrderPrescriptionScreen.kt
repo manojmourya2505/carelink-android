@@ -65,7 +65,6 @@ import com.inouiw.carelink.ui.viewmodel.PrescriptionIntent
 import com.inouiw.carelink.ui.viewmodel.PrescriptionUiState
 import com.inouiw.carelink.ui.viewmodel.PrescriptionViewModel
 
-// Connects the order screen to its ViewModel. Resets the form each time it opens or closes.
 @Composable
 fun OrderPrescriptionRoute(
     onBack: () -> Unit,
@@ -73,7 +72,6 @@ fun OrderPrescriptionRoute(
     viewModel: PrescriptionViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Fresh form each time the screen opens.
     DisposableEffect(viewModel) {
         viewModel.onIntent(PrescriptionIntent.Reset)
         onDispose { viewModel.onIntent(PrescriptionIntent.Reset) }
@@ -94,7 +92,6 @@ fun OrderPrescriptionRoute(
     )
 }
 
-// Draws the three steps: choose, review and sent.
 @Composable
 fun OrderPrescriptionScreen(
     state: PrescriptionUiState,

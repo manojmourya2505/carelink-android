@@ -1,7 +1,6 @@
 package com.inouiw.carelink.ui.viewmodel
 
 // What it does: builds the Home screen from the patient, appointments and messages.
-// It updates itself whenever the database changes.
 
 import androidx.lifecycle.viewModelScope
 import com.inouiw.carelink.data.CareLinkRepository
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
-// What Home shows: greeting, next appointment, count of upcoming, unread messages.
 data class HomeUiState(
     val greeting: String = "Hello",
     val firstName: String = "",
@@ -24,7 +22,6 @@ data class HomeUiState(
     val unreadMessages: Int = 0,
 ) : UiState
 
-// Combines three database streams into one Home state.
 /** Home only shows data and forwards taps as navigation callbacks, so it has no intents or effects. */
 class HomeViewModel(repository: CareLinkRepository) :
     MviViewModel<HomeUiState, Nothing, UiEffect>(HomeUiState()) {
@@ -51,7 +48,6 @@ class HomeViewModel(repository: CareLinkRepository) :
 
     override fun handle(intent: Nothing) = Unit
 
-    // Chooses 'Good morning', 'Good afternoon' or 'Good evening' from the clock.
     private fun greetingFor(time: LocalTime) = when (time.hour) {
         in 5..11 -> "Good morning"
         in 12..17 -> "Good afternoon"

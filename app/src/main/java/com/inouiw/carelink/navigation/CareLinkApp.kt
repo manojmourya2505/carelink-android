@@ -1,7 +1,6 @@
 package com.inouiw.carelink.navigation
 
-// What it does: decides which screen is showing. Keeps a back stack (a list of screens),
-// handles the Back button, and sends logged-out users back to Login.
+// What it does: decides which screen shows. Keeps a back stack, handles Back, and sends logged-out users to Login.
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -27,7 +26,6 @@ import com.inouiw.carelink.ui.screens.WebSection
 
 /** App destinations. Encoded to strings so the back stack survives rotation and process death. */
 sealed interface Route {
-    // Each line is one screen the app can show. Splash is the first one.
     data object Splash : Route
     data object Login : Route
     data object BiometricSetup : Route
@@ -38,7 +36,6 @@ sealed interface Route {
     data class Web(val section: WebSection) : Route
     data object Profile : Route
 
-    // Turns a screen into text, so the back stack survives rotation.
     fun encode(): String = when (this) {
         is AppointmentDetail -> "AppointmentDetail:$id"
         is Web -> "Web:${section.name}"
@@ -46,7 +43,6 @@ sealed interface Route {
     }
 
     companion object {
-        // Turns saved text back into a screen.
         fun decode(value: String): Route {
             val name = value.substringBefore(':')
             val arg = value.substringAfter(':', "")
@@ -65,7 +61,6 @@ sealed interface Route {
     }
 }
 
-// The main screen switcher. Keeps the back stack, handles Back, and checks the user is logged in.
 /**
  * Small hand-rolled back stack (one Activity, Compose screens).
  */
@@ -84,9 +79,7 @@ fun CareLinkApp() {
 
     BackHandler(enabled = backStack.size > 1) { back() }
 
-    // Session lives only in memory: after process death (or logout) send the user back through login.
     val repository = (LocalContext.current.applicationContext as CareLinkApplication).container.repository
-    // Watches the logged-in user. If there is no user, the app goes to Login.
     val session by repository.session.collectAsStateWithLifecycle()
     val current = backStack.last()
     val isPublic = current == Route.Splash || current == Route.Login

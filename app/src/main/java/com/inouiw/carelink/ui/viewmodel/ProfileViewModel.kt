@@ -14,8 +14,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// What the profile shows: name, initials, NHS number, date of birth, practice,
-// email, and the fingerprint switch.
 data class ProfileUiState(
     val fullName: String = "",
     val initials: String = "",
@@ -26,19 +24,16 @@ data class ProfileUiState(
     val biometricEnabled: Boolean = false,
 ) : UiState
 
-// Actions: change the fingerprint switch, or log out.
 sealed interface ProfileIntent : UiIntent {
     /** Biometric switch changed. Turning it on is confirmed by a prompt in the UI first. */
     data class SetBiometric(val enabled: Boolean) : ProfileIntent
     data object Logout : ProfileIntent
 }
 
-// One-time result: the user logged out.
 sealed interface ProfileEffect : UiEffect {
     data object LoggedOut : ProfileEffect
 }
 
-// Shows the profile, saves the fingerprint setting, and logs out.
 class ProfileViewModel(private val repository: CareLinkRepository) :
     MviViewModel<ProfileUiState, ProfileIntent, ProfileEffect>(ProfileUiState()) {
 

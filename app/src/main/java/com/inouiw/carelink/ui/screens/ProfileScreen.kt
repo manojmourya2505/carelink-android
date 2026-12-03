@@ -68,7 +68,6 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.theme.SwitchOff
 
-// Connects the profile to its ViewModel. Turning the switch on runs the fingerprint prompt first.
 @Composable
 fun ProfileRoute(
     onHome: () -> Unit,
@@ -106,7 +105,6 @@ fun ProfileRoute(
     )
 }
 
-// Draws the profile details, settings rows and the log out button.
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
@@ -157,7 +155,6 @@ fun ProfileScreen(
             }
 
             SettingsSection("SECURITY") {
-                // Whole row is the switch, so TalkBack reads "Fingerprint login, switch, on".
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

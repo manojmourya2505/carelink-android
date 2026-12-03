@@ -1,7 +1,6 @@
 package com.inouiw.carelink.data.local
 
 // What it does: the Room database. It lists the tables and gives access to the queries.
-// On the phone it is one file called carelink.db.
 
 import android.content.Context
 import androidx.room.Database
@@ -23,7 +22,6 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = false
 )
-// The database. Every table is listed in the annotation above.
 abstract class CareLinkDatabase : RoomDatabase() {
     abstract fun dao(): CareLinkDao
 

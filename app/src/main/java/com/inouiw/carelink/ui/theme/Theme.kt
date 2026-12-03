@@ -7,7 +7,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Fixed brand palette: no dynamic colour, so the app looks the same on every phone.
 private val CareLinkColors = lightColorScheme(
     primary = Purple,
     onPrimary = Color.White,
@@ -29,7 +28,6 @@ private val CareLinkColors = lightColorScheme(
     onError = Color.White,
 )
 
-// Wraps the whole app. Everything inside uses our colours and text styles.
 @Composable
 fun CareLinkTheme(content: @Composable () -> Unit) {
     MaterialTheme(

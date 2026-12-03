@@ -65,7 +65,6 @@ import com.inouiw.carelink.ui.viewmodel.AppointmentDetailIntent
 import com.inouiw.carelink.ui.viewmodel.AppointmentDetailViewModel
 import java.time.ZoneId
 
-// Connects the detail page to its ViewModel. Shows a spinner until the appointment loads.
 @Composable
 fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
     val viewModel: AppointmentDetailViewModel = viewModel(
@@ -100,7 +99,6 @@ fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
     )
 }
 
-// Draws the details. Cancelling asks 'Are you sure?' first.
 @Composable
 fun AppointmentDetailScreen(
     appt: AppointmentUi,
@@ -168,7 +166,6 @@ fun AppointmentDetailScreen(
     }
 
     if (showCancelDialog) {
-        // Confirm before an action that can't be undone.
         AlertDialog(
             onDismissRequest = { showCancelDialog = false },
             containerColor = SurfaceWhite,

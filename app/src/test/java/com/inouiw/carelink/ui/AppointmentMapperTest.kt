@@ -12,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 
-// Checks upcoming vs past, cancelled appointments, and UK date formatting.
 class AppointmentMapperTest {
 
     private val now = LocalDateTime.of(2026, 12, 2, 9, 0)

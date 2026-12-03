@@ -10,12 +10,10 @@ import com.inouiw.carelink.ui.mvi.UiIntent
 import com.inouiw.carelink.ui.mvi.UiState
 import kotlinx.coroutines.launch
 
-// What the setup screen shows: only an error message if the prompt failed.
 data class BiometricSetupUiState(
     val error: String? = null,
 ) : UiState
 
-// Actions: confirm turning on fingerprint, the prompt failed, or 'Not now'.
 sealed interface BiometricSetupIntent : UiIntent {
     /** The prompt confirmed the user's identity, so save the setting. */
     data object TurnOn : BiometricSetupIntent
@@ -27,7 +25,6 @@ sealed interface BiometricSetupEffect : UiEffect {
     data object Done : BiometricSetupEffect
 }
 
-// Saves the fingerprint setting in the database when the user confirms.
 class BiometricSetupViewModel(private val repository: CareLinkRepository) :
     MviViewModel<BiometricSetupUiState, BiometricSetupIntent, BiometricSetupEffect>(BiometricSetupUiState()) {
 

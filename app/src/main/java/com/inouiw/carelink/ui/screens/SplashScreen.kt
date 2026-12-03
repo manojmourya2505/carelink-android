@@ -35,7 +35,6 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.PurpleTrack
 import kotlinx.coroutines.delay
 
-// The first screen. It has no data to load, so it has no ViewModel.
 @Composable
 fun SplashScreen(onContinue: () -> Unit) {
     StatusBarIcons(lightIcons = true)

@@ -69,7 +69,6 @@ import com.inouiw.carelink.ui.viewmodel.LoginIntent
 import com.inouiw.carelink.ui.viewmodel.LoginUiState
 import com.inouiw.carelink.ui.viewmodel.LoginViewModel
 
-// Connects the login screen to its ViewModel. Sends actions as intents and listens for effects.
 @Composable
 fun LoginRoute(
     onGoToBiometricSetup: () -> Unit,
@@ -105,7 +104,6 @@ fun LoginRoute(
     )
 }
 
-// Draws the form. It does not know about the database; it only shows the state it is given.
 @Composable
 fun LoginScreen(
     state: LoginUiState,

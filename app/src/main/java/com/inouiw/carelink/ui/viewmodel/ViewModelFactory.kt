@@ -10,11 +10,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.inouiw.carelink.CareLinkApplication
 import com.inouiw.carelink.data.CareLinkRepository
 
-// Gets the shared repository from the app container.
 private fun CreationExtras.repository(): CareLinkRepository =
     (this[APPLICATION_KEY] as CareLinkApplication).container.repository
 
-// Creates each ViewModel. Each one receives the repository it needs.
 object AppViewModels {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer { LoginViewModel(repository()) }
@@ -26,7 +24,6 @@ object AppViewModels {
         initializer { HealthRecordViewModel() }
     }
 
-    // The detail page also needs the appointment ID, so it has its own factory.
     fun appointmentDetail(id: Long): ViewModelProvider.Factory = viewModelFactory {
         initializer { AppointmentDetailViewModel(repository(), id) }
     }

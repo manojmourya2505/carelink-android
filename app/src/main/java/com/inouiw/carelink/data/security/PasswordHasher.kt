@@ -1,7 +1,6 @@
 package com.inouiw.carelink.data.security
 
 // What it does: turns a password into a scrambled value so the real password is never stored.
-// The method is PBKDF2-HMAC-SHA256: the hash is repeated many times with a salt, which makes guessing slow.
 
 import java.security.MessageDigest
 import java.security.SecureRandom

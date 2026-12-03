@@ -1,7 +1,6 @@
 package com.inouiw.carelink.ui.components
 
 // What it does: the reusable building blocks (buttons, bars, cards, icons).
-// Every screen uses these, so the app looks the same everywhere.
 
 import android.app.Activity
 import androidx.annotation.DrawableRes
@@ -60,7 +59,6 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 
-// Draws an icon. The label is read out by TalkBack. Pass null if the icon is only decoration.
 /** Line icon from res/drawable. Pass a contentDescription only when the icon carries meaning on its own. */
 @Composable
 fun CareIcon(
@@ -78,7 +76,6 @@ fun CareIcon(
     )
 }
 
-// Makes the phone's top status bar icons dark or light, so they can be read.
 /** Light status-bar icons on purple screens, dark icons on light screens. */
 @Composable
 fun StatusBarIcons(lightIcons: Boolean) {
@@ -93,7 +90,6 @@ fun StatusBarIcons(lightIcons: Boolean) {
 
 private val ButtonShape = RoundedCornerShape(12.dp)
 
-// The main purple button. At least 48dp tall, so it is easy to tap.
 @Composable
 fun PrimaryButton(
     text: String,
@@ -122,7 +118,6 @@ fun PrimaryButton(
     }
 }
 
-// White outlined button for less important actions.
 @Composable
 fun SecondaryButton(
     text: String,
@@ -146,7 +141,6 @@ fun SecondaryButton(
     }
 }
 
-// Red button for risky actions such as cancelling or logging out.
 @Composable
 fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
@@ -159,7 +153,6 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-// A big title that TalkBack reads as a heading.
 /** Screen title marked as a heading so TalkBack users can jump between headings. */
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier, color: Color = Ink, textAlign: TextAlign = TextAlign.Unspecified) {
@@ -172,7 +165,6 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier, color: Color = Ink,
     )
 }
 
-// The purple top bar with a Back arrow, used on most screens.
 /** White top bar with a back button and a title. */
 @Composable
 fun CareTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -200,7 +192,6 @@ fun CareTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier)
 
 enum class MainTab { Home, Messages, Profile }
 
-// The bottom navigation: Home, Messages and Profile.
 @Composable
 fun CareBottomBar(
     selected: MainTab,
@@ -243,7 +234,6 @@ fun CareBottomBar(
     }
 }
 
-// A white rounded box that groups related content.
 /** White rounded card with a thin border; clickable when onClick is given. */
 @Composable
 fun CareCard(
@@ -269,7 +259,6 @@ fun CareCard(
     }
 }
 
-// A small coloured label, such as 'In person' or 'Normal'.
 @Composable
 fun Pill(text: String, background: Color, foreground: Color, modifier: Modifier = Modifier) {
     Text(
@@ -282,7 +271,6 @@ fun Pill(text: String, background: Color, foreground: Color, modifier: Modifier 
     )
 }
 
-// One settings row. The whole row is one tap target for TalkBack.
 /** One tappable settings row (min 56dp tall for touch targets). */
 @Composable
 fun SettingsRow(title: String, value: String? = null, onClick: () -> Unit) {
@@ -303,7 +291,6 @@ fun SettingsRow(title: String, value: String? = null, onClick: () -> Unit) {
     }
 }
 
-// An icon with a title and a subtitle, used in simple lists.
 @Composable
 fun IconLine(@DrawableRes icon: Int, title: String, subtitle: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -315,7 +302,6 @@ fun IconLine(@DrawableRes icon: Int, title: String, subtitle: String) {
     }
 }
 
-// A box at the bottom of a screen that holds the main button.
 @Composable
 fun BottomActionArea(content: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {

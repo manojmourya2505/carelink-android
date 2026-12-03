@@ -70,7 +70,6 @@ import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import org.json.JSONObject
 
-// Where the web page lives. HOSTED_URL is the GitHub Pages link.
 // trustedOrigins lists the sites allowed to talk to the app's bridge.
 /**
  * Where the partner web page lives.
@@ -92,13 +91,11 @@ object WebContent {
         }
 }
 
-// The two sections of the web page. Each one jumps to an anchor on the page.
 enum class WebSection(val anchor: String, val title: String) {
     Results("results", "Test results"),
     Record("record", "Health record"),
 }
 
-// Connects the web page screen to its ViewModel.
 @Composable
 fun HealthRecordRoute(
     section: WebSection,
@@ -116,7 +113,6 @@ fun HealthRecordRoute(
     )
 }
 
-// Draws the purple header, the loading bar, the page (or an error with Try again), and the footer.
 @Composable
 fun HealthRecordScreen(
     section: WebSection,
@@ -128,7 +124,6 @@ fun HealthRecordScreen(
     StatusBarIcons(lightIcons = true)
 
     Column(Modifier.fillMaxSize().background(SurfaceWhite)) {
-        // ---- Native header
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
@@ -167,7 +162,6 @@ fun HealthRecordScreen(
             modifier = Modifier.fillMaxWidth().height(3.dp)
         )
 
-        // ---- Web content
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 LocalInspectionMode.current ->
@@ -196,7 +190,6 @@ fun HealthRecordScreen(
             }
         }
 
-        // ---- Native footer
         HorizontalDivider(color = Border)
         Row(
             verticalAlignment = Alignment.CenterVertically,

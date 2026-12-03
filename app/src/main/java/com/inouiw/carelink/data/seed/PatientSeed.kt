@@ -1,7 +1,6 @@
 package com.inouiw.carelink.data.seed
 
 // What it does: adds fake demo data on the first run, so the app has something to show.
-// The NHS number 943 476 5919 is a published NHS test number, not a real person.
 
 import androidx.room.withTransaction
 import com.inouiw.carelink.data.local.AllergyEntity
@@ -15,7 +14,6 @@ import com.inouiw.carelink.data.local.TestResultEntity
 import com.inouiw.carelink.data.local.UserEntity
 import com.inouiw.carelink.data.security.PasswordHasher
 
-// Demo data: one patient, one login, appointments, medicines, results and messages.
 /**
  * Demo patient record. Everything here is fictional demo data.
  * NHS number 943 476 5919 is a published NHS test number, not a real patient.
@@ -25,8 +23,6 @@ object PatientSeed {
     const val DEMO_EMAIL = "manojmourya@gmail.com"
     const val DEMO_PASSWORD = "test1234"
 
-    // Adds the demo data only if the database is empty.
-    // 'withTransaction' means everything is saved, or nothing is.
     suspend fun seedIfEmpty(db: CareLinkDatabase) {
         val dao = db.dao()
         if (dao.patientCount() > 0) return

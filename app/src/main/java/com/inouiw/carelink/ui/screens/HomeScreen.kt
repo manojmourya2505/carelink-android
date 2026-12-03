@@ -62,7 +62,6 @@ import com.inouiw.carelink.ui.theme.OnPurpleSoft
 import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 
-// Connects Home to its ViewModel.
 @Composable
 fun HomeRoute(
     onAppointments: () -> Unit,
@@ -77,7 +76,6 @@ fun HomeRoute(
     HomeScreen(state, onAppointments, onOpenAppointment, onPrescriptions, onTestResults, onHealthRecord, onProfile)
 }
 
-// Draws the greeting, next appointment, service tiles and the message banner.
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -101,7 +99,6 @@ fun HomeScreen(
                 .padding(bottom = inner.calculateBottomPadding())
                 .verticalScroll(rememberScrollState())
         ) {
-            // Purple header
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
