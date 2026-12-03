@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the three-step repeat prescription order.
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +65,7 @@ import com.inouiw.carelink.ui.viewmodel.PrescriptionIntent
 import com.inouiw.carelink.ui.viewmodel.PrescriptionUiState
 import com.inouiw.carelink.ui.viewmodel.PrescriptionViewModel
 
+// Connects the order screen to its ViewModel. Resets the form each time it opens or closes.
 @Composable
 fun OrderPrescriptionRoute(
     onBack: () -> Unit,
@@ -91,6 +94,7 @@ fun OrderPrescriptionRoute(
     )
 }
 
+// Draws the three steps: choose, review and sent.
 @Composable
 fun OrderPrescriptionScreen(
     state: PrescriptionUiState,

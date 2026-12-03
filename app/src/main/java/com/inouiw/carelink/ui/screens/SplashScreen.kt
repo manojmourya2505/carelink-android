@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the first screen. Shows the CareLink logo; tap to continue to Login.
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +35,7 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.PurpleTrack
 import kotlinx.coroutines.delay
 
+// The first screen. It has no data to load, so it has no ViewModel.
 @Composable
 fun SplashScreen(onContinue: () -> Unit) {
     StatusBarIcons(lightIcons = true)

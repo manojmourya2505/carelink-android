@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the Home screen.
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +62,7 @@ import com.inouiw.carelink.ui.theme.OnPurpleSoft
 import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 
+// Connects Home to its ViewModel.
 @Composable
 fun HomeRoute(
     onAppointments: () -> Unit,
@@ -74,6 +77,7 @@ fun HomeRoute(
     HomeScreen(state, onAppointments, onOpenAppointment, onPrescriptions, onTestResults, onHealthRecord, onProfile)
 }
 
+// Draws the greeting, next appointment, service tiles and the message banner.
 @Composable
 fun HomeScreen(
     state: HomeUiState,

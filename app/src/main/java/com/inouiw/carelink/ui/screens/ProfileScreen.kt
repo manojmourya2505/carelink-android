@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the profile page with the fingerprint switch and log out.
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +68,7 @@ import com.inouiw.carelink.ui.theme.Purple
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import com.inouiw.carelink.ui.theme.SwitchOff
 
+// Connects the profile to its ViewModel. Turning the switch on runs the fingerprint prompt first.
 @Composable
 fun ProfileRoute(
     onHome: () -> Unit,
@@ -103,6 +106,7 @@ fun ProfileRoute(
     )
 }
 
+// Draws the profile details, settings rows and the log out button.
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,

@@ -1,5 +1,7 @@
 package com.inouiw.carelink.data
 
+// What it does: tests the database queries on a real (in-memory) Room database. Runs on an emulator.
+
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,6 +22,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+// Checks the database: seeding does not duplicate data, the password is hashed,
+// appointments are sorted, cancelling and biometric settings are saved.
 /** Room integration test: real SQLite, in memory, thrown away after each test. */
 @RunWith(AndroidJUnit4::class)
 class CareLinkDaoTest {

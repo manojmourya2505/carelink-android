@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: shows the test results and GP health record web page inside the app.
+
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -68,6 +70,8 @@ import com.inouiw.carelink.ui.theme.PurpleTint
 import com.inouiw.carelink.ui.theme.SurfaceWhite
 import org.json.JSONObject
 
+// Where the web page lives. HOSTED_URL is the GitHub Pages link.
+// trustedOrigins lists the sites allowed to talk to the app's bridge.
 /**
  * Where the partner web page lives.
  * Leave HOSTED_URL empty to use the copy bundled in app/src/main/assets/web,
@@ -88,11 +92,13 @@ object WebContent {
         }
 }
 
+// The two sections of the web page. Each one jumps to an anchor on the page.
 enum class WebSection(val anchor: String, val title: String) {
     Results("results", "Test results"),
     Record("record", "Health record"),
 }
 
+// Connects the web page screen to its ViewModel.
 @Composable
 fun HealthRecordRoute(
     section: WebSection,
@@ -110,6 +116,7 @@ fun HealthRecordRoute(
     )
 }
 
+// Draws the purple header, the loading bar, the page (or an error with Try again), and the footer.
 @Composable
 fun HealthRecordScreen(
     section: WebSection,
@@ -205,6 +212,8 @@ fun HealthRecordScreen(
     }
 }
 
+// The WebView itself. JavaScript is on, but the app's bridge only answers trusted addresses.
+// Any other link opens in the browser, never inside the app.
 @SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
 @Composable
 private fun PartnerWebView(

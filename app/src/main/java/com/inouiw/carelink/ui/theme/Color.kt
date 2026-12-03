@@ -1,5 +1,8 @@
 package com.inouiw.carelink.ui.theme
 
+// What it does: the brand colours used across the app.
+// Purple is the main colour. Magenta is only for small highlights, because it is too bright for body text.
+
 import androidx.compose.ui.graphics.Color
 
 // Brand

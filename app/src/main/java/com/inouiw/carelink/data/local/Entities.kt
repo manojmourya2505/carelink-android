@@ -1,10 +1,14 @@
 package com.inouiw.carelink.data.local
 
+// What it does: defines each database table as a Kotlin class.
+// Each class with @Entity becomes one table, and each property becomes one column.
+
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// The patients table: name, NHS number, GP, pharmacy.
 @Entity(tableName = "patients")
 data class PatientEntity(
     @PrimaryKey val id: Long,
@@ -26,6 +30,8 @@ data class PatientEntity(
     foreignKeys = [ForeignKey(entity = PatientEntity::class, parentColumns = ["id"], childColumns = ["patientId"])],
     indices = [Index("patientId")]
 )
+// The login table. The password is never stored: only a PBKDF2 hash and the salt
+// (random text mixed in before hashing).
 data class UserEntity(
     @PrimaryKey val email: String,
     val patientId: Long,
@@ -34,6 +40,7 @@ data class UserEntity(
     val biometricEnabled: Boolean,
 )
 
+// The appointments table. Times are stored as text so they are easy to read and sort.
 @Entity(tableName = "appointments", indices = [Index("patientId")])
 data class AppointmentEntity(
     @PrimaryKey val id: Long,
@@ -49,6 +56,7 @@ data class AppointmentEntity(
     val notes: String,
 )
 
+// Medicines. isRepeat decides whether it appears in repeat prescriptions.
 @Entity(tableName = "medications", indices = [Index("patientId")])
 data class MedicationEntity(
     @PrimaryKey val id: Long,
@@ -60,6 +68,7 @@ data class MedicationEntity(
     val lastIssued: String,       // ISO date
 )
 
+// Orders the patient sent. The ID goes up by one each time and is used as the reference.
 @Entity(tableName = "prescription_orders", indices = [Index("patientId")])
 data class PrescriptionOrderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -87,6 +96,7 @@ data class ImmunisationEntity(
     val givenOn: String,
 )
 
+// Blood test results. 'flag' is NORMAL, HIGH or LOW, used for the colours.
 @Entity(tableName = "test_results", indices = [Index("patientId")])
 data class TestResultEntity(
     @PrimaryKey val id: Long,
@@ -100,6 +110,7 @@ data class TestResultEntity(
     val takenOn: String,
 )
 
+// Messages from the GP or hospital. isRead decides the unread badge.
 @Entity(tableName = "messages", indices = [Index("patientId")])
 data class MessageEntity(
     @PrimaryKey val id: Long,

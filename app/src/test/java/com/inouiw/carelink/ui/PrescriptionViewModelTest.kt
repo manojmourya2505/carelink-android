@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui
 
+// What it does: unit tests for the order flow: choose, review, send, back and reset.
+
 import com.inouiw.carelink.MainDispatcherRule
 import com.inouiw.carelink.data.PrescriptionDataSource
 import com.inouiw.carelink.data.local.MedicationEntity
@@ -16,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+// A fake data source with two demo medicines and a fixed order ID (42).
 private class FakePrescriptions : PrescriptionDataSource {
     var requested: Pair<List<Long>, String>? = null
 
@@ -39,6 +42,7 @@ private class FakePrescriptions : PrescriptionDataSource {
     }
 }
 
+// Each test checks one step of the order flow.
 class PrescriptionViewModelTest {
 
     @get:Rule val mainRule = MainDispatcherRule()

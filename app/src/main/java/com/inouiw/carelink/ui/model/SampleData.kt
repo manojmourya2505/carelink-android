@@ -1,5 +1,8 @@
 package com.inouiw.carelink.ui.model
 
+// What it does: turns database rows into objects the screens can show directly.
+// Dates are already formatted here (UK style), so screens don't do date maths.
+
 import com.inouiw.carelink.data.local.AppointmentEntity
 import com.inouiw.carelink.data.local.MedicationEntity
 import java.time.LocalDateTime
@@ -8,9 +11,12 @@ import java.util.Locale
 
 // ---------- UI models (what screens draw). Mapped from Room entities below.
 
+// Kinds of appointment: in person, phone or video.
 enum class AppointmentType(val label: String) { InPerson("In person"), Phone("Phone call"), Video("Video call") }
+// States of an appointment shown on screen.
 enum class AppointmentStatus(val label: String) { Booked("Confirmed"), Cancelled("Cancelled"), Attended("Attended") }
 
+// An appointment ready for the screen: text already formatted.
 data class AppointmentUi(
     val id: Long,
     val title: String,
@@ -37,6 +43,8 @@ private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 private val dayFormat = DateTimeFormatter.ofPattern("dd", Locale.UK)
 private val monthFormat = DateTimeFormatter.ofPattern("MMM", Locale.UK)
 
+// Converts a database appointment to the screen version.
+// Also works out whether it is still upcoming.
 fun AppointmentEntity.toUi(now: LocalDateTime = LocalDateTime.now()): AppointmentUi {
     val start = LocalDateTime.parse(startsAt)
     val end = start.plusMinutes(durationMinutes.toLong())
@@ -68,6 +76,7 @@ fun AppointmentEntity.toUi(now: LocalDateTime = LocalDateTime.now()): Appointmen
     )
 }
 
+// Converts a medicine row to the small object the order screen shows.
 fun MedicationEntity.toUi() = MedicineUi(id, name, "$instructions · $quantity")
 
 // ---------- Preview data only

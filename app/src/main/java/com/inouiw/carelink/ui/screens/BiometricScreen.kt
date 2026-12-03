@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the 'Log in faster next time' screen.
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +58,7 @@ import com.inouiw.carelink.ui.viewmodel.BiometricSetupEffect
 import com.inouiw.carelink.ui.viewmodel.BiometricSetupIntent
 import com.inouiw.carelink.ui.viewmodel.BiometricSetupViewModel
 
+// Connects the screen to its ViewModel and runs the fingerprint prompt.
 @Composable
 fun BiometricRoute(
     onDone: () -> Unit,
@@ -88,6 +91,7 @@ fun BiometricRoute(
     )
 }
 
+// Draws the screen with the Turn on and Not now buttons.
 @Composable
 fun BiometricScreen(error: String?, onTurnOn: () -> Unit, onNotNow: () -> Unit) {
     StatusBarIcons(lightIcons = false)

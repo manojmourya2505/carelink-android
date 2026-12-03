@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui
 
+// What it does: UI tests for the login screen. Runs on an emulator.
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+// Checks the error message shows when it should, and the buttons work.
 /** Compose UI tests for the stateless LoginScreen. */
 @RunWith(AndroidJUnit4::class)
 class LoginScreenTest {

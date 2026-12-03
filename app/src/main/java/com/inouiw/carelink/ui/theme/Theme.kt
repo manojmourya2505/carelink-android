@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.theme
 
+// What it does: applies the colours, fonts and text sizes to everything inside it.
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ private val CareLinkColors = lightColorScheme(
     onError = Color.White,
 )
 
+// Wraps the whole app. Everything inside uses our colours and text styles.
 @Composable
 fun CareLinkTheme(content: @Composable () -> Unit) {
     MaterialTheme(

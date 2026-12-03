@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui
 
+// What it does: unit tests for the login logic. They run on the computer, without an emulator.
+
 import com.inouiw.carelink.MainDispatcherRule
 import com.inouiw.carelink.data.AuthDataSource
 import com.inouiw.carelink.data.LoginResult
@@ -15,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
+// A fake login used by the tests. It accepts only the demo email and password.
 private class FakeAuth(
     private val biometricEnabled: Boolean = false,
     private val savedBiometricUser: UserEntity? = null,
@@ -35,6 +38,7 @@ private class FakeAuth(
     override fun startBiometricSession(user: UserEntity) { startedSessionFor = user }
 }
 
+// Each test checks one rule: right password, wrong password, bad email, biometric.
 class LoginViewModelTest {
 
     @get:Rule val mainRule = MainDispatcherRule()

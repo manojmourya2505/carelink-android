@@ -1,5 +1,7 @@
 package com.inouiw.carelink.data
 
+// What it does: unit tests for the password hashing (PBKDF2).
+
 import com.inouiw.carelink.data.security.PasswordHasher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,6 +9,8 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Checks the right password works, a wrong one fails, salts make hashes differ,
+// and the plain password never appears in the stored hash.
 class PasswordHasherTest {
 
     @Test

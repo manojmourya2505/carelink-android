@@ -1,5 +1,8 @@
 package com.inouiw.carelink.ui.biometric
 
+// What it does: wraps Android's fingerprint and face prompt.
+// If biometrics fail, the phone's PIN, pattern or password can be used instead.
+
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
@@ -11,6 +14,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 
+// Shows the fingerprint prompt and tells us if it worked.
 /**
  * Fingerprint / face, with the phone's PIN, pattern or password as a fallback.
  * On the emulator: set a screen lock PIN in Settings > Security, and optionally
@@ -25,11 +29,13 @@ object BiometricAuth {
             BIOMETRIC_WEAK or DEVICE_CREDENTIAL // API 26–29 can't combine STRONG with device credential
         }
 
+    // Whether this phone can use biometric login right now, and if not, why.
     sealed interface Availability {
         data object Ready : Availability
         data class Unavailable(val reason: String) : Availability
     }
 
+    // Checks whether a fingerprint or screen lock is set up, and gives a plain reason if not.
     fun availability(context: Context): Availability =
         when (BiometricManager.from(context).canAuthenticate(authenticators)) {
             BiometricManager.BIOMETRIC_SUCCESS -> Availability.Ready
@@ -41,6 +47,8 @@ object BiometricAuth {
             else -> Availability.Unavailable("Biometric login isn't available on this phone.")
         }
 
+    // Shows the prompt. Calls onSuccess if it works, or onError with a readable message.
+    // Cancelling is not treated as an error.
     fun prompt(
         context: Context,
         title: String,
@@ -83,6 +91,7 @@ object BiometricAuth {
     }
 }
 
+// Finds the FragmentActivity the prompt needs.
 private fun Context.findFragmentActivity(): FragmentActivity? {
     var ctx: Context? = this
     while (ctx is ContextWrapper) {

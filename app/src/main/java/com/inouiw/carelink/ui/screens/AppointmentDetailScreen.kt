@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: one appointment's details, Add to calendar, and Cancel with a confirm dialog.
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -63,6 +65,7 @@ import com.inouiw.carelink.ui.viewmodel.AppointmentDetailIntent
 import com.inouiw.carelink.ui.viewmodel.AppointmentDetailViewModel
 import java.time.ZoneId
 
+// Connects the detail page to its ViewModel. Shows a spinner until the appointment loads.
 @Composable
 fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
     val viewModel: AppointmentDetailViewModel = viewModel(
@@ -97,6 +100,7 @@ fun AppointmentDetailRoute(appointmentId: Long, onBack: () -> Unit) {
     )
 }
 
+// Draws the details. Cancelling asks 'Are you sure?' first.
 @Composable
 fun AppointmentDetailScreen(
     appt: AppointmentUi,
@@ -193,6 +197,8 @@ fun AppointmentDetailScreen(
     }
 }
 
+// Opens the phone's calendar app with the appointment already filled in.
+// It needs no calendar permission, because the calendar app does the saving.
 private fun addToCalendar(context: Context, appt: AppointmentUi) {
     val start = appt.startsAt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     val minutes = Regex("\\((\\d+) minutes\\)").find(appt.timeRange)?.groupValues?.get(1)?.toLongOrNull() ?: 15L

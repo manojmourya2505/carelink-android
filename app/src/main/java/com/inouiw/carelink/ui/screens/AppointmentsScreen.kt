@@ -1,5 +1,7 @@
 package com.inouiw.carelink.ui.screens
 
+// What it does: the appointments list with Upcoming and Past tabs.
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +66,7 @@ import com.inouiw.carelink.ui.viewmodel.AppointmentsUiState
 import com.inouiw.carelink.ui.viewmodel.AppointmentsViewModel
 import kotlinx.coroutines.launch
 
+// Connects the list to its ViewModel.
 @Composable
 fun AppointmentsRoute(
     onBack: () -> Unit,
@@ -79,6 +82,7 @@ fun AppointmentsRoute(
     )
 }
 
+// Draws the tabs, the offline banner and the list of cards.
 @Composable
 fun AppointmentsScreen(
     state: AppointmentsUiState,
@@ -160,6 +164,7 @@ private fun TabItem(text: String, selected: Boolean, onClick: () -> Unit, modifi
     }
 }
 
+// One appointment in the list. Shows its date, clinician and type.
 @Composable
 fun AppointmentCard(appt: AppointmentUi, onClick: () -> Unit) {
     CareCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
